@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
-# Part 1 — Shaimaa: database structure and demo data
+# Part 1 — Shimaa: database structure and demo data
 DEFAULT_DB_PATH = Path(__file__).resolve().with_name("pickpath.db")
 
 # Example (row, col) values still need to be checked against the warehouse grid.

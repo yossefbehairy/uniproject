@@ -38,7 +38,7 @@ and use a fresh path for a demo. A data migration would need to reconcile
 old status spellings, local dates, duplicate lines and any orders whose stock
 was never deducted. Do not assume that an old file contains only sample data.
 
-## Shaimaa's schema
+## Shimaa's schema
 
 Each application table has an `id INTEGER PRIMARY KEY AUTOINCREMENT`.
 Automatically generated IDs do not reuse deleted, committed IDs. Gaps are valid.
