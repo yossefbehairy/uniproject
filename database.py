@@ -297,3 +297,41 @@ class Database:
             # ON DELETE CASCADE removes this order's items.
             conn.execute("DELETE FROM orders WHERE id = ?", (order_id,))
             return True
+
+    def create_with_items(self, lines):
+        if not isinstance(lines, list) or not lines:
+            raise ValueError("Choose at least one product.")
+        with self._transaction() as conn:
+            order = conn.execute("INSERT INTO orders DEFAULT VALUES").lastrowid
+            for line in lines:
+                self._reserve_item(conn, order, line["id"], line["quantity"])
+            return order
+
+    def set_item(self, order_id, product_id, quantity):
+        self._validate_integer(order_id, "order_id")
+        self._validate_integer(product_id, "product_id")
+        self._validate_integer(quantity, "quantity", 0)
+        with self._transaction() as conn:
+            self._require_pending(conn, order_id)
+            item = conn.execute(
+                "SELECT id, quantity FROM order_items WHERE order_id=? AND product_id=?",
+                (order_id, product_id)
+            ).fetchone()
+            old = item["quantity"] if item else 0
+            if quantity > old:
+                self._reserve_item(conn, order_id, product_id, quantity - old)
+            elif quantity < old:
+                conn.execute("UPDATE products SET quantity=quantity+? WHERE id=?",
+                             (old - quantity, product_id))
+                if quantity:
+                    conn.execute("UPDATE order_items SET quantity=? WHERE id=?", (quantity, item["id"]))
+                else:
+                    conn.execute("DELETE FROM order_items WHERE id=?", (item["id"],))
+
+    def complete_order(self, order_id):
+        self._validate_integer(order_id, "order_id")
+        with self._transaction() as conn:
+            self._require_pending(conn, order_id)
+            if not conn.execute("SELECT 1 FROM order_items WHERE order_id=?", (order_id,)).fetchone():
+                raise ValueError("An empty order cannot be completed.")
+            conn.execute("UPDATE orders SET status='Completed' WHERE id=?", (order_id,))

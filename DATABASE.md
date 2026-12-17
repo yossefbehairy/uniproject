@@ -24,7 +24,7 @@ operation opens and closes its own connection.
 - `init_db()` creates missing tables and returns `None`. It does not load samples.
 - `seed_demo_data()` initializes the schema, then loads sample data. It returns
   the numbers inserted, such as `{"products": 5, "orders": 2}`. Run it only
-  when you want demo data. The supplied demo file is already seeded.
+  when you want demo data. main.py seeds a new database file on first launch.
 - `_connect()` is an internal helper. It returns a `sqlite3.Connection` configured
   with `sqlite3.Row` and `PRAGMA foreign_keys = ON`. The module closes the
   connection after each operation. Tests that call it directly use `closing()`.
@@ -116,7 +116,7 @@ depend on the file and the time of seeding.
    Other orders keep their reservations. A second deletion fails.
 3. Completed orders retain their deductions. Their lines cannot be extended
    and the order cannot be deleted through the class. Any referenced product
-   is protected from deletion. The nine operations do not include completion.
+   is protected from deletion. complete_order(order_id) completes a nonempty pending order without another deduction.
 4. The module binds SQL values as parameters. `BEGIN IMMEDIATE` starts a
    write transaction before checking stock. A successful transaction commits.
    Exceptions roll it back, including any stock changes. A normal public write
@@ -188,4 +188,13 @@ persistence and rollback after forced failures.
 Confirm the two allowed statuses, the Pending-only cancellation policy,
 combining repeated lines, and the rule for seeding an order-free catalog
 with the team. The sample coordinates are placeholders. Validate them against
-the actual warehouse layout before routing. No grid dimensions are assumed.
+the actual warehouse layout before routing. The web app enforces the sample grid documented in README.md.
+
+
+## Web application operations
+
+- create_with_items(lines) creates an order and reserves all lines in a single
+  transaction. Each dictionary provides a product id and quantity.
+- set_item(order_id, product_id, quantity) sets the absolute requested amount
+  for a pending order. Zero removes a line. Stock changes by the difference.
+- complete_order(order_id) marks a nonempty pending order Completed.
