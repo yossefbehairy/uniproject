@@ -188,10 +188,10 @@ persistence and rollback after forced failures.
 Confirm the two allowed statuses, the Pending-only cancellation policy,
 combining repeated lines, and the rule for seeding an order-free catalog
 with the team. The sample coordinates are placeholders. Validate them against
-the actual warehouse layout before routing. The web app enforces the sample grid documented in README.md.
+the actual warehouse layout before routing. The Tkinter app enforces the sample grid documented in README.md.
 
 
-## Web application operations
+## Desktop application operations
 
 - create_with_items(lines) creates an order and reserves all lines in a single
   transaction. Each dictionary provides a product id and quantity.
