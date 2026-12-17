@@ -1,0 +1,50 @@
+# ٨. هنا بنعمل نافذة البرنامج وتبويب للطلبات وتبويب للمخزن
+root = tk.Tk()
+root.title("PickPath | Student edition")
+tabs = ttk.Notebook(root)
+tabs.pack(padx=12, pady=12)
+page = ttk.Frame(tabs, padding=12)
+stock_page = ttk.Frame(tabs, padding=12)
+tabs.add(page, text="Orders & routes")
+tabs.add(stock_page, text="Inventory")
+canvas = tk.Canvas(page, width=590, height=455, bg="white")
+canvas.pack(side="left", padx=10)
+order_box = ttk.Combobox(page, state="readonly", width=42)
+order_box.pack()
+order_box.bind("<<ComboboxSelected>>", show_order)
+ttk.Button(page, text="+ New order", command=new_order).pack(fill="x", pady=5)
+summary = ttk.Label(page, font=("Segoe UI", 12, "bold"))
+summary.pack()
+picks = tk.Listbox(page, height=8, font=("Segoe UI", 11))
+picks.pack(fill="x", pady=5)
+product_box = ttk.Combobox(page, state="readonly")
+product_box.pack(fill="x")
+ttk.Label(page, text="Total units for this product (0 removes it)").pack()
+units = ttk.Entry(page)
+units.pack(fill="x")
+units.insert(0, "1")
+save = ttk.Button(page, text="Set quantity", command=set_quantity)
+complete = ttk.Button(page, text="Complete order", command=finish)
+remove = ttk.Button(page, text="Cancel order", command=cancel)
+actions = [save, complete, remove]
+for button in actions:
+    button.pack(fill="x", pady=3)
+# كل منتج له كود مميز. نفس الكود يعدّل المنتج وكود جديد يضيف منتج
+columns = ["Name", "SKU", "Shelf", "Available"]
+inventory = ttk.Treeview(stock_page, columns=columns, show="headings")
+inventory.pack(fill="x")
+inventory.bind("<<TreeviewSelect>>", select_product)
+fields = []
+for column in columns:
+    inventory.heading(column, text=column)
+    field = tk.StringVar()
+    fields.append(field)
+    ttk.Label(stock_page, text=column).pack()
+    ttk.Entry(stock_page, textvariable=field).pack()
+ttk.Button(stock_page, text="Save by SKU", command=save_product).pack(side="left")
+ttk.Button(stock_page, text="Delete selected", command=delete_product).pack(side="right")
+# بنعرض أحدث طلب ونستنى ضغطات المستخدم
+current = db.execute("SELECT MAX(id) FROM orders").fetchone()[0]
+refresh()
+root.mainloop()
+db.close()

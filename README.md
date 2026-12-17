@@ -1,12 +1,36 @@
-# PickPath
+# PickPath | Student Edition
 
-A desktop warehouse planner using Python, Tkinter and SQLite.
+تطبيق لإدارة المخزن وتجميع الطلبات باستخدام Python وTkinter وSQLite.
+الكود في ملف واحد مع تعليقات بالعربي.
 
-Run `python main.py` with Python 3.10+ and Tkinter. No pip packages are needed.
+## التشغيل
 
-Manage products in **Inventory**. In **Orders & routes**, create an order,
-set quantities and follow the numbered stops back to the dock.
-Cancelling restores stock. Completing locks the order.
+شغّل الأمر التالي من مجلد المشروع باستخدام Python 3 مع Tkinter.
 
-The first run creates `pickpath.db` beside the script with sample data.
-Keep this local file to preserve your inventory and orders.
+```bash
+python main.py
+```
+
+أول تشغيل ينشئ ملف `student.db` بجانب الكود ببيانات تجريبية.
+احتفظ بالملف محليًا لحفظ تغييراتك. بيانات النسخة السابقة في `pickpath.db` لا تنتقل تلقائيًا.
+
+## الاستخدام
+
+- من Inventory أدخل اسم المنتج وكوده ومكانه من A1 إلى E8 والكمية المتاحة. استخدم نفس SKU لتحديث منتج موجود.
+- من Orders & routes أنشئ طلبًا واختر المنتج. أدخل إجمالي الكمية المطلوبة واضغط Set quantity. الصفر يحذف الصنف ويرجع كميته للمخزون.
+- اتبع الأرقام على الخريطة وارجع إلى DOCK. إتمام الطلب يقفل التعديل، وإلغاؤه يرجع الكميات المحجوزة.
+
+يحسب BFS أقصر طريق داخل الممرات إلى كل رف. يختار البرنامج أقرب رف متبقٍ في كل خطوة، لذلك قد لا تكون الجولة الكاملة هي الأقصر.
+
+## تقسيم الشغل بين ٥ أشخاص
+
+قسمنا `main.py` حسب أرقام أسطره. كل شخص يشرح ٥٠ سطرًا.
+ملفات الشرح تحفظ نفس كود الجزء لسهولة الرجوع إليه.
+
+1. الأسطر 1–50: تجهيز البرنامج وإنشاء قاعدة البيانات (`imports_database.md`).
+2. الأسطر 51–100: حفظ البيانات التجريبية وعمليات المنتجات (`route_algorithm.md`).
+3. الأسطر 101–150: الطلبات وحجز المخزون (`route_display.md`).
+4. الأسطر 151–200: حساب مسار التجميع (`order_management.md`).
+5. الأسطر 201–250: الواجهة وحفظ التعديلات (`inventory_interface.md`).
+
+شغّل البرنامج باستخدام `python main.py`.
